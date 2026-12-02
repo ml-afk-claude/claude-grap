@@ -244,6 +244,7 @@ def build(pages):
 BASE_CSS = """
 @page { size: A4; margin: 20mm 18mm 22mm; background: #F8FAF5; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { font: 10.5pt/1.5 Montserrat, sans-serif; color: #111827; margin: 0; background: #F8FAF5; }
 p, li { orphans: 3; widows: 3; margin: 0 0 2.5mm; }
 ul, ol { padding-left: 6mm; margin: 0 0 3mm; }
@@ -260,10 +261,10 @@ h3 { font-family: Poppins, sans-serif; font-weight: 600; font-size: 12.5pt; colo
 .callout { display: flex; gap: 4mm; align-items: flex-start; border-radius: 3mm; padding: 4mm 5mm; margin: 4mm 0; break-inside: avoid; }
 .callout > .ic { margin-top: .5mm; }
 .callout p { margin: 0; }
-.callout.tip { background: #E3F3E8; border-left: 1.6mm solid #22C55E; }
-.callout.important { background: #FFFBEB; border: .6mm solid #FBBF24; }
+.callout.tip { background: #E3F3E8; box-shadow: inset 1.6mm 0 0 #22C55E; padding-left: 6.6mm; }
+.callout.important { background: #FFFBEB; box-shadow: inset 0 0 0 .6mm #FBBF24; padding: 4.6mm 5.6mm; }
 .lbl { display: block; font-family: Poppins, sans-serif; font-weight: 600; color: #0B6623; margin-bottom: 1mm; }
-.panel { background: #fff; border-radius: 3mm; padding: 4mm 5mm; margin: 5mm 0; border-left: 1.6mm solid #0B6623; }
+.panel { background: #fff; border-radius: 3mm; padding: 4mm 5mm 4mm 6.6mm; margin: 5mm 0; box-shadow: inset 1.6mm 0 0 #0B6623; }
 h3.ph { display: flex; align-items: center; gap: 3mm; margin: 0 0 2mm; }
 .toc { background: #fff; border-radius: 3mm; padding: 4mm 5mm 3mm; margin: 0 0 5mm; }
 .toc h3 { margin: 0 0 2mm; }
@@ -279,7 +280,7 @@ h3.ph { display: flex; align-items: center; gap: 3mm; margin: 0 0 2mm; }
 .glance .t { font-family: Poppins, sans-serif; font-weight: 600; font-size: 10.5pt; line-height: 1.25; }
 .glance .w { font-size: 10pt; line-height: 1.3; margin-top: 1mm; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 4mm 0 2mm; }
-.stat { background: #fff; border-radius: 3mm; border-top: 1.4mm solid #22C55E; padding: 4mm; break-inside: avoid; }
+.stat { background: #fff; border-radius: 3mm; box-shadow: inset 0 1.4mm 0 #22C55E; padding: 5.4mm 4mm 4mm; break-inside: avoid; }
 .stat .ic { margin-bottom: 2mm; }
 .stat .n { font-family: Poppins, sans-serif; font-weight: 700; font-size: 22pt; color: #0B6623; line-height: 1.1; white-space: nowrap; }
 .stat .l { font-size: 10pt; margin-top: 1.5mm; line-height: 1.3; }
@@ -289,12 +290,20 @@ h3.ph { display: flex; align-items: center; gap: 3mm; margin: 0 0 2mm; }
 .tl-dot { width: 17mm; height: 17mm; border-radius: 50%; background: #0B6623; display: flex; align-items: center; justify-content: center; margin: 0 auto 3mm; }
 .tl-lab { font-family: Poppins, sans-serif; font-weight: 600; font-size: 10pt; line-height: 1.3; }
 .example { break-inside: auto; }
-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 10pt; line-height: 1.4; margin: 3mm 0 5mm; border-radius: 3mm; overflow: hidden; border: .3mm solid #d3e0cc; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 10pt; line-height: 1.4; margin: 3mm 0 5mm; border-radius: 3mm; box-shadow: 0 0 0 .3mm #d3e0cc; }
 thead { display: table-header-group; }
 th { background: #0B6623; color: #fff; font-family: Poppins, sans-serif; font-weight: 600; text-align: left; padding: 2.6mm 3mm; }
+/* Adjacent cells: each cell's shadow reaches .4mm under the next cell, so no hairline shows between them. */
+th:not(:last-child) { box-shadow: .4mm 0 0 #0B6623; }
+thead th:first-child { border-top-left-radius: 3mm; }
+thead th:last-child { border-top-right-radius: 3mm; }
 td { padding: 2.6mm 3mm; vertical-align: top; border-top: .2mm solid #d3e0cc; }
 tbody tr:nth-child(odd) td { background: #fff; }
 tbody tr:nth-child(even) td { background: #EAF4E7; }
+tbody tr:nth-child(odd) td:not(:last-child) { box-shadow: .4mm 0 0 #fff; }
+tbody tr:nth-child(even) td:not(:last-child) { box-shadow: .4mm 0 0 #EAF4E7; }
+tbody tr:last-child td:first-child { border-bottom-left-radius: 3mm; }
+tbody tr:last-child td:last-child { border-bottom-right-radius: 3mm; }
 tr { break-inside: avoid; }
 td:first-child { font-weight: 600; }
 td .cell { display: flex; align-items: center; gap: 2.5mm; }
@@ -304,7 +313,7 @@ td .cell > .ic { flex: none; }
 p:has(> .line:only-child) { margin: 7mm 0 !important; }
 p > .line:only-child { display: block; }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
-.card { background: #fff; border-radius: 4mm; border-top: 1.6mm solid #22C55E; padding: 4.5mm 5mm; break-inside: avoid; }
+.card { background: #fff; border-radius: 4mm; box-shadow: inset 0 1.6mm 0 #22C55E; padding: 6.1mm 5mm 4.5mm; break-inside: avoid; }
 .card-h { display: flex; align-items: center; gap: 3mm; margin-bottom: 2mm; }
 .card-h h3 { margin: 0; font-size: 13pt; }
 .item { display: flex; align-items: center; gap: 3mm; font-size: 10.5pt; padding: 1.6mm 0; border-bottom: .2mm solid #dfe8d9; }
@@ -318,7 +327,7 @@ p > .line:only-child { display: block; }
 .checklist h3.grp { display: flex; align-items: center; gap: 3mm; font-size: 14pt; margin: 7mm 0 3mm; }
 .checklist ul, .ticks { list-style: none; padding: 0; margin: 0; }
 .checklist li, .ticks li { display: flex; align-items: center; gap: 4mm; font-size: 12pt; margin-bottom: 3.5mm; }
-.quick { background: #fff; border-radius: 4mm; border-top: 1.6mm solid #0B6623; padding: 6mm 7mm; margin-top: 4mm; }
+.quick { background: #fff; border-radius: 4mm; box-shadow: inset 0 1.6mm 0 #0B6623; padding: 7.6mm 7mm 6mm; margin-top: 4mm; }
 .quick h3.ph { font-size: 15pt; margin-bottom: 5mm; }
 .ticks li .ic { flex: none; }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1.5mm; margin: 4mm 0 6mm; }
@@ -349,13 +358,13 @@ p > .line:only-child { display: block; }
 .menus table td { padding: 2.2mm 2.6mm; }
 .menus table:nth-of-type(2) td:first-child { width: 24%; }
 .menus h3 { margin-top: 3mm; }
-.shop .card { padding: 3.5mm 4mm; }
+.shop .card { padding: 5.1mm 4mm 3.5mm; }
 .shop .card-h { margin-bottom: 1mm; }
 .shop .card-h h3 { font-size: 12pt; }
 .shop .item { padding: .9mm 0; font-size: 10.5pt; gap: 2.5mm; }
 .shop .item .tick { width: 5.5mm; height: 5.5mm; }
 .ticks li { margin-bottom: 7mm; font-size: 12.5pt; gap: 4.5mm; }
-.quick { padding: 8mm; }
+.quick { padding: 9.6mm 8mm 8mm; }
 .quick .tick { width: 8mm; height: 8mm; }
 .planner table { table-layout: fixed; }
 .planner th:first-child, .planner td:first-child { width: 25mm; }
@@ -400,8 +409,8 @@ def render(pages):
         page = b.new_page()
         page.goto(cover_file.as_uri())
         page.evaluate("document.fonts.ready.then(() => true)")
-        page.pdf(path=str(cover_pdf), format="A4", print_background=True,
-                 margin={"top": "0", "right": "0", "bottom": "0", "left": "0"}, display_header_footer=False)
+        page.pdf(path=str(cover_pdf), prefer_css_page_size=True, print_background=True,
+                 display_header_footer=False)  # same @page size as the body, so no strip at the edges
         page.goto(body_file.as_uri())
         page.evaluate("document.fonts.ready.then(() => true)")
         page.pdf(path=str(body_pdf), prefer_css_page_size=True, print_background=True,
