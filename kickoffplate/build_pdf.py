@@ -533,10 +533,25 @@ FONT_CSS = f"""
 
 HEX_SVG = ('<svg width="4mm" height="4.6mm" viewBox="0 0 100 115.47" style="vertical-align:middle;margin-right:1.5mm">'
            '<polygon points="50,0 100,28.87 100,86.6 50,115.47 0,86.6 0,28.87" fill="#0B6623"/></svg>')
-FOOTER = ('<div style="width:100%;box-sizing:border-box;border-top:.25mm solid #CFE3CB;font-size:8pt;'
-          'font-family:Poppins,Montserrat,sans-serif;font-weight:600;color:#0B6623;padding:2.5mm 18mm 0;'
-          'display:flex;justify-content:space-between;align-items:center">'
-          f'<span>{HEX_SVG}KickoffPlate</span><span style="font-size:9pt"><span class="pageNumber"></span></span></div>')
+# Footer hairline sits 35.75 pt above the bottom edge (same place as the old footerTemplate).
+FOOT_TOP_PT = 841.89 - 35.75
+
+
+def footer_html(count):
+    """One A4 page per output page, footer drawn in Poppins; page 1 (cover) stays empty."""
+    pages = "".join(
+        '<section class="pg">' + ("" if n == 1 else
+        f'<footer class="kp-foot"><span>{HEX_SVG}KickoffPlate</span><span class="pn">{n}</span></footer>')
+        + "</section>" for n in range(1, count + 1))
+    css = ("@page { size: A4; margin: 0 } html, body { margin: 0; background: transparent }"
+           ".pg { position: relative; width: 210mm; height: 297mm; overflow: hidden; page-break-after: always }"
+           ".pg:last-child { page-break-after: auto }"
+           f".kp-foot {{ position: absolute; left: 18mm; right: 18mm; top: {FOOT_TOP_PT:.2f}pt; box-sizing: border-box;"
+           " border-top: .25mm solid #CFE3CB; padding: 2.5mm 0 0; font: 600 8pt/normal Poppins, sans-serif;"
+           " color: #0B6623; display: flex; justify-content: space-between; align-items: center }"
+           ".kp-foot .pn { font-size: 9pt }")
+    return (f"<!doctype html><html><head><meta charset='utf-8'><style>{FONT_CSS}{css}</style></head>"
+            f"<body>{pages}</body></html>")
 
 PLACEHOLDER_COVER = ("<!doctype html><html><head><meta charset='utf-8'></head>"
                      "<body style='margin:0;height:297mm;background:#0B6623'></body></html>")
@@ -564,7 +579,7 @@ def render(pages):
         page.goto(body_file.as_uri())
         page.evaluate("document.fonts.ready.then(() => true)")
         page.pdf(path=str(body_pdf), prefer_css_page_size=True, print_background=True,
-                 display_header_footer=True, header_template="<span></span>", footer_template=FOOTER)
+                 display_header_footer=False)  # footer is overlaid after merging, see overlay_footer
         b.close()
     return cover_pdf, body_pdf
 
@@ -577,6 +592,30 @@ def assemble(cover_pdf, body_pdf, out):
     body = pdfium.PdfDocument(str(body_pdf))
     dst.import_pages(body, pages=list(range(1, len(body))))
     dst.save(str(out))
+
+
+def overlay_footer(merged, out):
+    """Draw the Poppins footer onto each page of the merged PDF (Playwright footerTemplate cannot load webfonts)."""
+    doc = pdfium.PdfDocument(str(merged))
+    foot_html = TMP / "footer.html"
+    foot_html.write_text(footer_html(len(doc)), encoding="utf-8")
+    foot_pdf = TMP / "footer.pdf"
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        page = b.new_page()
+        page.goto(foot_html.as_uri())
+        page.evaluate("document.fonts.ready.then(() => true)")
+        page.pdf(path=str(foot_pdf), prefer_css_page_size=True, print_background=True,
+                 display_header_footer=False)
+        b.close()
+    foot = pdfium.PdfDocument(str(foot_pdf))
+    assert len(foot) == len(doc), (len(foot), len(doc))
+    for i in range(len(doc)):
+        xobj = foot.page_as_xobject(i, doc)
+        pg = doc[i]
+        pg.insert_obj(xobj.as_pageobject())
+        pg.gen_content()
+    doc.save(str(out))
 
 
 def find_pages(pdf_path):
@@ -605,7 +644,9 @@ def main():
             pages = found
         else:
             raise SystemExit("TOC page numbers did not settle")
-        shutil.copy(merged, OUT)
+        final = TMP / "final.pdf"
+        overlay_footer(merged, final)
+        shutil.copy(final, OUT)
         print("wrote", OUT)
     finally:
         shutil.rmtree(TMP, ignore_errors=True)
