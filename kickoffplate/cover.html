@@ -15,7 +15,6 @@
   :root {
     --green: #0B6623;
     --green-deep: #074A19;
-    --pitch: #17873D;
     --yellow: #FBBF24;
     --white: #FFFFFF;
   }
@@ -33,6 +32,7 @@
 
   body { font-synthesis: none; }
 
+  /* Left-aligned, bottom-weighted: one oversized outline hex, quiet metadata. */
   .cover {
     position: relative;
     width: 100%;
@@ -43,132 +43,128 @@
     background: var(--green-deep) url("assets/cover_bg.png") center / 100% 100% no-repeat;
   }
 
-  .texture {
+  /* Oversized outline hexagon, centred on the right edge (x 210 mm, y 95 mm), cropped by the page. */
+  .hex {
     position: absolute;
-    inset: -1mm;
-    width: calc(100% + 2mm);
-    height: calc(100% + 2mm);
-    pointer-events: none;
+    left: 110mm;
+    top: -5mm;
+    width: 200mm;
+    height: 200mm;
   }
 
-  .content {
+  /* Halfway line at 66 % of the page height, white 10 %. */
+  .halfway {
     position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 60mm 18mm 0;
+    left: 0;
+    right: 0;
+    top: 196mm;
+    border-top: 0.3mm solid rgba(255, 255, 255, 0.10);
   }
 
-  /* Crop of the 1024 px logo canvas down to its visible mark (bbox 286..764 x 240..784). */
+  /* Crop of the 1024 px logo canvas down to its visible mark, scaled to 36 mm wide. */
   .logo {
-    position: relative;
-    width: 65.5mm;
-    height: 74.6mm;
+    position: absolute;
+    left: 22mm;
+    top: 26mm;
+    width: 36mm;
+    height: 41mm;
     overflow: hidden;
   }
   .logo img {
     position: absolute;
-    width: 140mm;
-    height: 140mm;
-    left: -39.2mm;
-    top: -32.9mm;
+    width: 76.95mm;
+    height: 76.95mm;
+    left: -21.55mm;
+    top: -18.08mm;
     display: block;
   }
 
+  .text {
+    position: absolute;
+    left: 22mm;
+    top: 171.9mm;
+    width: 150mm;
+  }
+
   .title {
-    margin-top: 10mm;
     font-family: "Poppins", sans-serif;
     font-weight: 700;
-    font-size: 16.5mm;
-    line-height: 1;
-    letter-spacing: -0.2mm;
+    font-size: 64pt;
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+    -webkit-text-stroke: .25mm #fff;
     white-space: nowrap;
   }
 
   .series {
-    margin-top: 3.5mm;
+    margin-top: 6mm;
     font-family: "Poppins", sans-serif;
     font-weight: 600;
-    font-size: 7.5mm;
+    font-size: 22pt;
     line-height: 1.2;
-    letter-spacing: 0.4mm;
-    opacity: 0.95;
+    letter-spacing: 0.02em;
+    color: #BFE9CB;
   }
 
   .accent {
     margin-top: 8mm;
-    width: 36mm;
-    height: 1.4mm;
-    border-radius: 1mm;
+    width: 24mm;
+    height: 1.6mm;
     background: var(--yellow);
   }
 
   .subtitle {
     margin-top: 6mm;
-    max-width: 150mm;
+    max-width: 105mm;
     font-family: "Montserrat", sans-serif;
-    font-weight: 400;
-    font-size: 4.6mm;
-    line-height: 1.45;
-    opacity: 0.92;
+    font-weight: 500;
+    font-size: 13pt;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .rule {
+    position: absolute;
+    left: 22mm;
+    right: 22mm;
+    top: 268mm;
+    border-top: 0.25mm solid rgba(255, 255, 255, 0.25);
   }
 
   .footer {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 14mm;
-    text-align: center;
+    left: 22mm;
+    top: 274mm;
     font-family: "Montserrat", sans-serif;
     font-weight: 500;
-    font-size: 3.2mm;
-    letter-spacing: 0.35mm;
-    opacity: 0.75;
+    font-size: 9pt;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    color: rgba(255, 255, 255, 0.75);
   }
 </style>
 </head>
 <body>
 <div class="cover" id="cover">
 
-  <!-- Background texture: pitch lines and a faint hexagon pattern. Coordinates in mm (viewBox 0 0 210 297). -->
-  <svg class="texture" viewBox="0 0 210 297" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <!-- Pointy-top hexagon, radius 7 mm, centred on (0,0) -->
-      <polygon id="hex" points="0,-7 6.062,-3.5 6.062,3.5 0,7 -6.062,3.5 -6.062,-3.5" fill="none" stroke="#FFFFFF" stroke-width="0.22"/>
-      <!-- Tile: width sqrt(3)*r, height 3*r; contains the full hex lattice -->
-      <pattern id="hexPattern" width="12.124" height="21" patternUnits="userSpaceOnUse">
-        <use href="#hex" x="0"     y="0"/>
-        <use href="#hex" x="12.124" y="0"/>
-        <use href="#hex" x="0"     y="21"/>
-        <use href="#hex" x="12.124" y="21"/>
-        <use href="#hex" x="6.062" y="10.5"/>
-      </pattern>
-    </defs>
-
-    <!-- Hexagon pattern, very low opacity -->
-    <rect x="0" y="0" width="210" height="297" fill="url(#hexPattern)" opacity="0.05"/>
-
-    <!-- Pitch lines: halfway line and centre circle, slightly lighter green -->
-    <g fill="none" stroke="#1E9A48" stroke-width="0.7" opacity="0.42">
-      <line x1="0" y1="148.5" x2="210" y2="148.5"/>
-      <circle cx="105" cy="148.5" r="19"/>
-    </g>
-    <circle cx="105" cy="148.5" r="0.9" fill="#1E9A48" opacity="0.5"/>
+  <svg class="hex" viewBox="-100 -100 200 200" aria-hidden="true">
+    <polygon points="0,-100 86.6,-50 86.6,50 0,100 -86.6,50 -86.6,-50" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.2"/>
   </svg>
 
-  <div class="content">
-    <div class="logo">
-      <img src="assets/logo_white.png" alt="KickoffPlate logo">
-    </div>
+  <div class="halfway"></div>
 
+  <div class="logo">
+    <img src="assets/logo_white.png" alt="KickoffPlate logo">
+  </div>
+
+  <div class="text">
     <h1 class="title" id="title">KickoffPlate</h1>
     <div class="series">Matchday System</div>
     <div class="accent"></div>
     <p class="subtitle" id="subtitle">What to eat and when, for football players and their parents. Includes a printable weekly planner.</p>
   </div>
 
+  <div class="rule"></div>
   <div class="footer">Digital guide &middot; Version 1</div>
 </div>
 </body>
