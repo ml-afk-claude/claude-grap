@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KickoffPlate Matchday System - Cover</title>
+<style>
+  @font-face { font-family: "Poppins"; font-weight: 700; font-style: normal; src: url("fonts/Poppins-Bold.ttf") format("truetype"); }
+  @font-face { font-family: "Poppins"; font-weight: 600; font-style: normal; src: url("fonts/Poppins-SemiBold.ttf") format("truetype"); }
+  @font-face { font-family: "Montserrat"; font-weight: 100 900; font-style: normal; src: url("fonts/Montserrat-Variable.ttf") format("truetype"); }
+  @font-face { font-family: "Montserrat"; font-weight: 100 900; font-style: italic; src: url("fonts/Montserrat-Italic-Variable.ttf") format("truetype"); }
+
+  @page { size: A4; margin: 0; }
+
+  :root {
+    --green: #0B6623;
+    --green-deep: #074A19;
+    --pitch: #17873D;
+    --yellow: #FBBF24;
+    --white: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 210mm;
+    height: 297mm;
+    overflow: hidden;
+    background: var(--green-deep);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body { font-synthesis: none; }
+
+  .cover {
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    overflow: hidden;
+    color: var(--white);
+    background:
+      radial-gradient(120% 80% at 50% 30%, var(--green) 0%, rgba(11, 102, 35, 0) 70%),
+      linear-gradient(175deg, var(--green) 0%, var(--green) 40%, var(--green-deep) 100%);
+  }
+
+  .texture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 60mm 18mm 0;
+  }
+
+  /* Crop of the 1024 px logo canvas down to its visible mark (bbox 286..764 x 240..784). */
+  .logo {
+    position: relative;
+    width: 65.5mm;
+    height: 74.6mm;
+    overflow: hidden;
+  }
+  .logo img {
+    position: absolute;
+    width: 140mm;
+    height: 140mm;
+    left: -39.2mm;
+    top: -32.9mm;
+    display: block;
+  }
+
+  .title {
+    margin-top: 10mm;
+    font-family: "Poppins", sans-serif;
+    font-weight: 700;
+    font-size: 16.5mm;
+    line-height: 1;
+    letter-spacing: -0.2mm;
+    white-space: nowrap;
+  }
+
+  .series {
+    margin-top: 3.5mm;
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    font-size: 7.5mm;
+    line-height: 1.2;
+    letter-spacing: 0.4mm;
+    opacity: 0.95;
+  }
+
+  .accent {
+    margin-top: 8mm;
+    width: 36mm;
+    height: 1.4mm;
+    border-radius: 1mm;
+    background: var(--yellow);
+  }
+
+  .subtitle {
+    margin-top: 6mm;
+    max-width: 150mm;
+    font-family: "Montserrat", sans-serif;
+    font-weight: 400;
+    font-size: 4.6mm;
+    line-height: 1.45;
+    opacity: 0.92;
+  }
+
+  .footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14mm;
+    text-align: center;
+    font-family: "Montserrat", sans-serif;
+    font-weight: 500;
+    font-size: 3.2mm;
+    letter-spacing: 0.35mm;
+    opacity: 0.75;
+  }
+</style>
+</head>
+<body>
+<div class="cover" id="cover">
+
+  <!-- Background texture: pitch lines and a faint hexagon pattern. Coordinates in mm (viewBox 0 0 210 297). -->
+  <svg class="texture" viewBox="0 0 210 297" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <!-- Pointy-top hexagon, radius 7 mm, centred on (0,0) -->
+      <polygon id="hex" points="0,-7 6.062,-3.5 6.062,3.5 0,7 -6.062,3.5 -6.062,-3.5" fill="none" stroke="#FFFFFF" stroke-width="0.22"/>
+      <!-- Tile: width sqrt(3)*r, height 3*r; contains the full hex lattice -->
+      <pattern id="hexPattern" width="12.124" height="21" patternUnits="userSpaceOnUse">
+        <use href="#hex" x="0"     y="0"/>
+        <use href="#hex" x="12.124" y="0"/>
+        <use href="#hex" x="0"     y="21"/>
+        <use href="#hex" x="12.124" y="21"/>
+        <use href="#hex" x="6.062" y="10.5"/>
+      </pattern>
+    </defs>
+
+    <!-- Hexagon pattern, very low opacity -->
+    <rect x="0" y="0" width="210" height="297" fill="url(#hexPattern)" opacity="0.05"/>
+
+    <!-- Pitch lines: halfway line and centre circle, slightly lighter green -->
+    <g fill="none" stroke="#1E9A48" stroke-width="0.7" opacity="0.42">
+      <line x1="0" y1="148.5" x2="210" y2="148.5"/>
+      <circle cx="105" cy="148.5" r="19"/>
+    </g>
+    <circle cx="105" cy="148.5" r="0.9" fill="#1E9A48" opacity="0.5"/>
+  </svg>
+
+  <div class="content">
+    <div class="logo">
+      <img src="assets/logo_white.png" alt="KickoffPlate logo">
+    </div>
+
+    <h1 class="title" id="title">KickoffPlate</h1>
+    <div class="series">Matchday System</div>
+    <div class="accent"></div>
+    <p class="subtitle" id="subtitle">What to eat and when, for football players and their parents. Includes a printable weekly planner.</p>
+  </div>
+
+  <div class="footer">Digital guide &middot; Version 1</div>
+</div>
+</body>
+</html>
